@@ -34,7 +34,7 @@ function seed(db) {
   );
 
   const run = db.transaction(() => {
-    db.exec('DELETE FROM documents; DELETE FROM events; DELETE FROM tasks; DELETE FROM specialist_links; DELETE FROM children; DELETE FROM users;');
+    db.exec('DELETE FROM summary_feedback; DELETE FROM ai_summaries; DELETE FROM entries; DELETE FROM documents; DELETE FROM events; DELETE FROM tasks; DELETE FROM specialist_links; DELETE FROM children; DELETE FROM users;');
 
     const ids = {};
     for (const u of users) {
@@ -61,6 +61,13 @@ function seed(db) {
     for (const e of events) {
       insertEvent.run(childId, ids[e.by], e.title, addDays(monday, e.day), e.start, e.end);
     }
+
+    // Seed specialist entries in the current week so M5 has demo records out of the box.
+    const insertEntry = db.prepare(
+      'INSERT INTO entries (child_id, author_id, entry_date, content) VALUES (?, ?, ?, ?)'
+    );
+    insertEntry.run(childId, ids['teacher@demo.test'], addDays(monday, 1), 'Okuma etkinliğinde dikkati yüksekti ve metni akıcı okudu.');
+    insertEntry.run(childId, ids['psychologist@demo.test'], addDays(monday, 3), 'Grup oyunlarında sıra bekleme konusunda olumlu ilerleme gözlendi.');
   });
 
   run();

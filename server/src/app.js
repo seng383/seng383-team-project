@@ -5,13 +5,16 @@ const { createChildAccess } = require('./middleware/childAccess');
 const { authRoutes } = require('./routes/auth');
 const { childrenRoutes } = require('./routes/children');
 const { documentsChildRoutes, documentFileRoutes } = require('./routes/documents');
+const { entriesChildRoutes, entriesItemRoutes } = require('./routes/entries');
 const { eventsRoutes } = require('./routes/events');
+const { statisticsRoutes } = require('./routes/statistics');
+const { summariesChildRoutes, summaryFeedbackRoutes } = require('./routes/summaries');
 const { tasksRoutes } = require('./routes/tasks');
 
 const DEFAULT_UPLOADS_DIR = path.join(__dirname, '..', 'data', 'uploads');
 
 // Builds the Express app around a database connection, so tests can pass an in-memory database.
-function createApp(db, { uploadsDir = DEFAULT_UPLOADS_DIR } = {}) {
+function createApp(db, { uploadsDir = DEFAULT_UPLOADS_DIR, summarize } = {}) {
   const jwtSecret = loadJwtSecret();
   const requireAuth = createRequireAuth(db, jwtSecret);
   const { canAccessChild, requireChildAccess } = createChildAccess(db);
@@ -29,8 +32,13 @@ function createApp(db, { uploadsDir = DEFAULT_UPLOADS_DIR } = {}) {
   // Ahead of the children router, which keeps the child role out of everything else under /api/children.
   app.use('/api/children/:childId/events', eventsRoutes(db, requireAuth, requireChildAccess));
   app.use('/api/children/:childId/documents', documentsChildRoutes(db, requireAuth, requireChildAccess, uploadsDir));
+  app.use('/api/children/:childId/entries', entriesChildRoutes(db, requireAuth, requireChildAccess));
+  app.use('/api/children/:childId/statistics', statisticsRoutes(db, requireAuth, requireChildAccess));
+  app.use('/api/children/:childId/summaries', summariesChildRoutes(db, requireAuth, requireChildAccess, summarize));
   app.use('/api/children', childrenRoutes(db, requireAuth, requireChildAccess));
   app.use('/api/documents', documentFileRoutes(db, requireAuth, canAccessChild));
+  app.use('/api/entries', entriesItemRoutes(db, requireAuth, canAccessChild));
+  app.use('/api/summaries', summaryFeedbackRoutes(db, requireAuth, canAccessChild));
   app.use('/api/tasks', tasksRoutes(db, requireAuth, canAccessChild));
 
   app.use('/api', (req, res) => {
