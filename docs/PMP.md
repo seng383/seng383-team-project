@@ -122,27 +122,54 @@ State on 15 November 2026, the last day of Sprint 2 (weeks 6–7). Release v0.1 
 
 ## PMP-4. Progress Review: v0.2
 
-**Jira board screenshot:**  
+State on 12 December 2026 (catching up Sprint 3 and Sprint 4 deliverables for Release v0.2: M1–M8, branch coverage ≥ 40 %, and E2E tests).
+
+**Jira board screenshot:** *(update screenshot in `docs/img/` after moving Sprint 3 and Sprint 4 issues to Done in Jira)*
 
 | Epic | Planned for this point | Status (Done / In progress / Not started) |
 |---|---|---|
-| | | |
-| | | |
+| PMP-1 – Project, Jira setup, team and roles | Section 1 | Done |
+| PMP-2 – Work packages (epics) and sprint plan | Section 2 | Done |
+| PMP-3 – Progress review: mid-term (v0.1) | Section 3 | Done |
+| PMP-4 – Progress review: v0.2 | This section | Done |
+| SRS – Software requirements specification | Final SRS (week 6) | Done |
+| DESIGN – Design document and walking skeleton | Design document (week 6), walking skeleton v0.0 | Done |
+| M1 – Login and roles | Release v0.1 | Done |
+| M2 – Linking specialists | Release v0.1 | Done |
+| M3 – Weekly schedule | Release v0.1 | Done |
+| M4 – Tasks | Release v0.1 | Done |
+| M5 – Specialist entries | Release v0.2 (Sprint 4) | Done |
+| M6 – Documents | Release v0.2 (Sprint 3) | Done |
+| M7 – Weekly statistics | Release v0.2 (Sprint 4) | Done |
+| M8 – Role-based AI summary | Release v0.2 (Sprint 4) | Done |
+| PMP-5 – Progress review: final (v1.0) | Sprint 5 (Week 11–12) | In progress |
+| PMP-6 – Retrospective | Sprint 5 (Week 12) | Not started |
 
 **Changes to the plan (if any):**
+
+- Sprint 3 (M6 Documents) and Sprint 4 (M5 Specialist entries, M7 Weekly statistics, M8 Role-based AI summary, PMP-4) slipped past their original end dates (22 November and 6 December) and were completed together on 12 December 2026.
+- All mandatory modules M1–M8 are implemented with backend branch coverage above 90 % (exceeding both the 40 % v0.2 target and the 60 % v1.0 target) and Playwright E2E tests covering every module M1–M8.
 
 ---
 
 ## PMP-5. Progress Review: Final (v1.0)
 
-**Jira board screenshot:**  
+State on 12 December 2026 (end of Week 11, halfway through Sprint 5).
+
+**Jira board screenshot:** *(add final Jira board screenshot in `docs/img/` before tagging v1.0 in Week 12)*
 
 | Epic | Planned for this point | Status (Done / In progress / Not started) |
 |---|---|---|
-| | | |
-| | | |
+| PMP-1 … PMP-4 | Weeks 5–10 | Done |
+| SRS, DESIGN | Weeks 4–6 | Done |
+| M1 … M8 | Releases v0.1 and v0.2 | Done |
+| PMP-5 – Progress review: final (v1.0) | Week 11–12 (final report, v1.0 tag) | In progress |
+| PMP-6 – Retrospective | Week 12 | Not started |
 
 **Changes to the plan (if any):**
+
+- Remaining work for Week 12 (by 20 December 2026): finalize the final report (including declaration of AI tool use, TF383-33), complete PMP-6 retrospective (TF383-60), attach updated Jira board screenshots, and tag `v1.0` (TF383-32).
+- Week 13 (21–27 December 2026): presentation and live demo (TF383-34).
 
 ---
 
