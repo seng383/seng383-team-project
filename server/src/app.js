@@ -1,13 +1,17 @@
+const path = require('path');
 const express = require('express');
 const { loadJwtSecret, createRequireAuth } = require('./middleware/auth');
 const { createChildAccess } = require('./middleware/childAccess');
 const { authRoutes } = require('./routes/auth');
 const { childrenRoutes } = require('./routes/children');
+const { documentsChildRoutes, documentFileRoutes } = require('./routes/documents');
 const { eventsRoutes } = require('./routes/events');
 const { tasksRoutes } = require('./routes/tasks');
 
+const DEFAULT_UPLOADS_DIR = path.join(__dirname, '..', 'data', 'uploads');
+
 // Builds the Express app around a database connection, so tests can pass an in-memory database.
-function createApp(db) {
+function createApp(db, { uploadsDir = DEFAULT_UPLOADS_DIR } = {}) {
   const jwtSecret = loadJwtSecret();
   const requireAuth = createRequireAuth(db, jwtSecret);
   const { canAccessChild, requireChildAccess } = createChildAccess(db);
@@ -24,7 +28,9 @@ function createApp(db) {
   app.use('/api/auth', authRoutes(db, jwtSecret, requireAuth));
   // Ahead of the children router, which keeps the child role out of everything else under /api/children.
   app.use('/api/children/:childId/events', eventsRoutes(db, requireAuth, requireChildAccess));
+  app.use('/api/children/:childId/documents', documentsChildRoutes(db, requireAuth, requireChildAccess, uploadsDir));
   app.use('/api/children', childrenRoutes(db, requireAuth, requireChildAccess));
+  app.use('/api/documents', documentFileRoutes(db, requireAuth, canAccessChild));
   app.use('/api/tasks', tasksRoutes(db, requireAuth, canAccessChild));
 
   app.use('/api', (req, res) => {
