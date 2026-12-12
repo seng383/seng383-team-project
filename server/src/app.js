@@ -4,10 +4,11 @@ const { createChildAccess } = require('./middleware/childAccess');
 const { authRoutes } = require('./routes/auth');
 const { childrenRoutes } = require('./routes/children');
 const { eventsRoutes } = require('./routes/events');
+const { summariesChildRoutes, summaryFeedbackRoutes } = require('./routes/summaries');
 const { tasksRoutes } = require('./routes/tasks');
 
 // Builds the Express app around a database connection, so tests can pass an in-memory database.
-function createApp(db) {
+function createApp(db, { summarize } = {}) {
   const jwtSecret = loadJwtSecret();
   const requireAuth = createRequireAuth(db, jwtSecret);
   const { canAccessChild, requireChildAccess } = createChildAccess(db);
@@ -24,7 +25,9 @@ function createApp(db) {
   app.use('/api/auth', authRoutes(db, jwtSecret, requireAuth));
   // Ahead of the children router, which keeps the child role out of everything else under /api/children.
   app.use('/api/children/:childId/events', eventsRoutes(db, requireAuth, requireChildAccess));
+  app.use('/api/children/:childId/summaries', summariesChildRoutes(db, requireAuth, requireChildAccess, summarize));
   app.use('/api/children', childrenRoutes(db, requireAuth, requireChildAccess));
+  app.use('/api/summaries', summaryFeedbackRoutes(db, requireAuth, canAccessChild));
   app.use('/api/tasks', tasksRoutes(db, requireAuth, canAccessChild));
 
   app.use('/api', (req, res) => {

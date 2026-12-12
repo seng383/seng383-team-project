@@ -32,6 +32,7 @@ async function summarize({ role, records }) {
   const [system, user] = buildMessages(role, records);
   const res = await fetch(ENDPOINT, {
     method: 'POST',
+    signal: AbortSignal.timeout(15000),
     headers: {
       'x-goog-api-key': process.env.GEMINI_API_KEY,
       'Api-Revision': API_REVISION,
