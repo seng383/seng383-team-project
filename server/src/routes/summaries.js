@@ -10,6 +10,11 @@ const EMPTY_MESSAGE = 'Bu hafta özetlenecek kayıt bulunmuyor.';
 const PROVIDER_ERROR_MESSAGE = 'Yapay zekâ özeti şu anda oluşturulamadı. Lütfen daha sonra tekrar deneyin.';
 const FEEDBACK_VALUES = ['helpful', 'incorrect'];
 
+// '2026-12-09' as 09.12.2026, like the dates on the other pages.
+function fullDate(isoDate) {
+  return isoDate.split('-').reverse().join('.');
+}
+
 function formatSummary(row, feedback) {
   if (!row) return null;
   let sources = [];
@@ -58,21 +63,16 @@ function summariesChildRoutes(db, requireAuth, requireChildAccess, summarizeFn =
     'SELECT id, title, development_area AS developmentArea, due_date AS dueDate, status ' +
       'FROM tasks WHERE child_id = ? AND due_date BETWEEN ? AND ? ORDER BY due_date, id'
   );
-  const hasTable = (name) =>
-    db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(name) !== undefined;
-  const findWeekEntries = hasTable('entries')
-    ? db.prepare(
-        'SELECT e.id, e.entry_date AS entryDate, e.content, u.name AS authorName ' +
-          'FROM entries e JOIN users u ON u.id = e.author_id ' +
-          'WHERE e.child_id = ? AND e.entry_date BETWEEN ? AND ? ORDER BY e.entry_date DESC, e.id DESC'
-      )
-    : null;
-  const findWeekDocuments = hasTable('documents')
-    ? db.prepare(
-        'SELECT id, original_name AS originalName, mime_type AS mimeType, substr(uploaded_at, 1, 10) AS uploadDate ' +
-          'FROM documents WHERE child_id = ? AND substr(uploaded_at, 1, 10) BETWEEN ? AND ? ORDER BY uploaded_at DESC, id DESC'
-      )
-    : null;
+  const findWeekEntries = db.prepare(
+    'SELECT e.id, e.entry_date AS entryDate, e.content, u.name AS authorName ' +
+      'FROM entries e JOIN users u ON u.id = e.author_id ' +
+      'WHERE e.child_id = ? AND e.entry_date BETWEEN ? AND ? ORDER BY e.entry_date DESC, e.id DESC'
+  );
+  // uploaded_at is UTC, but a week runs in local time: in Turkey the first hours of a Monday are still Sunday in UTC.
+  const findWeekDocuments = db.prepare(
+    "SELECT id, original_name AS originalName, mime_type AS mimeType, date(uploaded_at, 'localtime') AS uploadDate " +
+      "FROM documents WHERE child_id = ? AND date(uploaded_at, 'localtime') BETWEEN ? AND ? ORDER BY uploaded_at DESC, id DESC"
+  );
 
   router.use(requireAuth, requireRole('parent', 'specialist'), requireChildAccess);
 
@@ -101,32 +101,33 @@ function summariesChildRoutes(db, requireAuth, requireChildAccess, summarizeFn =
     const sunday = addDays(monday, 6);
     const events = findWeekEvents.all(childId, monday, sunday);
     const tasks = findWeekTasks.all(childId, monday, sunday);
-    const entries = findWeekEntries ? findWeekEntries.all(childId, monday, sunday) : [];
-    const documents = findWeekDocuments ? findWeekDocuments.all(childId, monday, sunday) : [];
+    const entries = findWeekEntries.all(childId, monday, sunday);
+    const documents = findWeekDocuments.all(childId, monday, sunday);
 
     const sources = [
       ...events.map((e) => ({
         type: 'event',
         id: e.id,
-        label: `Etkinlik: ${e.title} (${e.eventDate})`,
-        path: `/children/${childId}/schedule`,
+        label: `Etkinlik: ${e.title} (${fullDate(e.eventDate)})`,
+        // The schedule opens on the current week unless the link names the week of the event.
+        path: `/children/${childId}/schedule?week=${monday}`,
       })),
       ...tasks.map((t) => ({
         type: 'task',
         id: t.id,
-        label: `Görev: ${t.title} (${t.dueDate})`,
+        label: `Görev: ${t.title} (${fullDate(t.dueDate)})`,
         path: `/children/${childId}/tasks`,
       })),
       ...entries.map((en) => ({
         type: 'entry',
         id: en.id,
-        label: `Uzman notu: ${en.authorName} (${en.entryDate})`,
+        label: `Uzman notu: ${en.authorName} (${fullDate(en.entryDate)})`,
         path: `/children/${childId}/entries`,
       })),
       ...documents.map((d) => ({
         type: 'document',
         id: d.id,
-        label: `Belge: ${d.originalName} (${d.uploadDate})`,
+        label: `Belge: ${d.originalName} (${fullDate(d.uploadDate)})`,
         path: `/children/${childId}/documents`,
       })),
     ];
@@ -150,8 +151,9 @@ function summariesChildRoutes(db, requireAuth, requireChildAccess, summarizeFn =
       );
       const saved = findSummaryById.get(lastInsertRowid);
       res.status(201).json({ empty: false, summary: formatSummary(saved, null) });
-    } catch {
+    } catch (err) {
       // FR-M8-07: clear 502 error message when provider fails or times out.
+      console.error(`AI summary failed: ${err.message}`);
       res.status(502).json({ error: PROVIDER_ERROR_MESSAGE });
     }
   });

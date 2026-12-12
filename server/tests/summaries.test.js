@@ -2,7 +2,7 @@ const request = require('supertest');
 const { createApp } = require('../src/app');
 const { openDatabase } = require('../src/db');
 const { DEMO_PASSWORD, seed } = require('../src/db/seed');
-const { mondayOf } = require('../src/dates');
+const { addDays, mondayOf } = require('../src/dates');
 const { MOCK_SUMMARIES } = require('../src/ai');
 const { AI_DISCLAIMER, AI_LABEL, EMPTY_MESSAGE } = require('../src/routes/summaries');
 
@@ -108,6 +108,37 @@ describe('M8 Role-based AI Summary API', () => {
     ).toBe(403);
   });
 
+  // FR-M8-03, FR-M8-04: only the week's records go to the AI module, and each one comes back as a source with a link.
+  test('summarizes every kind of record of the week and no record of another week', async () => {
+    const insertDocument = db.prepare(
+      "INSERT INTO documents (child_id, original_name, mime_type, size_bytes, stored_path, uploaded_by, uploaded_at) " +
+        "SELECT ?, ?, 'application/pdf', 1, 'x', id, datetime(?, 'utc') FROM users WHERE role = 'parent'"
+    );
+    // Stored in UTC, as the app does, but given here in local time: the first and the last minutes around the week's start.
+    insertDocument.run(childId, 'bu-hafta.pdf', `${currentMonday} 00:30:00`);
+    insertDocument.run(childId, 'gecen-hafta.pdf', `${addDays(currentMonday, -1)} 23:30:00`);
+    const spySummarize = jest.fn(async () => ({ text: 'Özet' }));
+    const customApp = createApp(db, { summarize: spySummarize });
+    const parentToken = await login('parent@demo.test', customApp);
+
+    const res = await request(customApp)
+      .post(`/api/children/${childId}/summaries`)
+      .set('Authorization', `Bearer ${parentToken}`)
+      .send({ week: currentMonday });
+
+    const { role, records } = spySummarize.mock.calls[0][0];
+    expect(role).toBe('parent');
+    expect(records.events).toHaveLength(6);
+    expect(records.tasks).toHaveLength(3);
+    expect(records.entries).toHaveLength(2);
+    expect(records.documents.map((d) => d.originalName)).toEqual(['bu-hafta.pdf']);
+    const paths = new Set(res.body.summary.sources.map((s) => s.path));
+    expect(res.body.summary.sources).toHaveLength(12);
+    expect(paths).toEqual(
+      new Set([`schedule?week=${currentMonday}`, 'tasks', 'entries', 'documents'].map((page) => `/children/${childId}/${page}`))
+    );
+  });
+
   test('returns empty message without calling AI provider for a week with no records (FR-M8-06)', async () => {
     const spySummarize = jest.fn();
     const customApp = createApp(db, { summarize: spySummarize });
@@ -123,6 +154,7 @@ describe('M8 Role-based AI Summary API', () => {
   });
 
   test('returns 502 with clear error message when AI provider fails (FR-M8-07)', async () => {
+    const logged = jest.spyOn(console, 'error').mockImplementation(() => {});
     const failingApp = createApp(db, {
       summarize: async () => {
         throw new Error('Provider timeout');
@@ -136,6 +168,8 @@ describe('M8 Role-based AI Summary API', () => {
       .send({ week: currentMonday });
     expect(res.status).toBe(502);
     expect(res.body.error).toBeTruthy();
+    expect(logged).toHaveBeenCalledWith('AI summary failed: Provider timeout');
+    logged.mockRestore();
   });
 
   test('enforces access control for child, unlinked specialist, invalid week, and unauthenticated', async () => {

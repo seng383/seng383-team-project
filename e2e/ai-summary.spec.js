@@ -28,4 +28,18 @@ test('parent generates an AI weekly summary, sees label, disclaimer, sources, an
   // Reload and verify feedback persisted (FR-M8-09).
   await page.reload();
   await expect(page.getByRole('button', { name: 'Faydalı', pressed: true })).toBeVisible();
+
+  // FR-M8-04: a source link opens the record, also a task that someone else assigned.
+  await page.getByTestId('ai-sources').getByRole('link', { name: /20 dakika kitap oku/ }).click();
+  await expect(page.getByTestId('other-task').filter({ hasText: '20 dakika kitap oku' })).toBeVisible();
+});
+
+// FR-M8-02: the specialist gets a text of their own.
+test('a linked specialist gets a different summary than the parent', async ({ page }) => {
+  await logIn(page, 'teacher@demo.test');
+  await page.getByRole('link', { name: 'Haftalık program' }).click();
+  await page.getByRole('link', { name: 'YZ Özeti' }).click();
+  await page.getByRole('button', { name: /Haftalık özet oluştur|Özeti yenile/ }).click();
+
+  await expect(page.getByTestId('ai-text')).toContainText('dil alanında');
 });
