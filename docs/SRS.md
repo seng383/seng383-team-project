@@ -1,8 +1,8 @@
 # Software Requirements Specification (SRS)
 
 **Team name:** 383-G9 (Batın Abiş, Mert Akdemir, Burak Tunahan Mazman)  
-**Version:** ☒ First version (Week 6) ☐ Final (Week 10)  
-**Last updated:** 2026-10-31
+**Version:** ☐ First version (Week 6) ☒ Final (Week 10)  
+**Last updated:** 2026-12-12
 
 ---
 
@@ -217,3 +217,4 @@ In the diagram, "Specialist" means a specialist who is linked to the child (M2).
 |---|---|---|
 | 2026-10-25 | First draft with user stories US-1.1 … US-8.3 | 383-G9 |
 | 2026-10-31 | Rewritten in the course template: FR-M1-01 … FR-M8-09 replace user stories US-1.1 … US-8.3; NFR-01 … NFR-05 replace NFR-1 … NFR-9; three critical flows added; optional extensions kept as Could requirements; AI task suggestions dropped because the AI only summarizes records; Jira tasks and sprints table added | Mert Akdemir |
+| 2026-12-12 | Final version: checked against the finished modules M1–M8; no requirement changed | Mert Akdemir |
