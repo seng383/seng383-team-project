@@ -8,6 +8,7 @@ export const CHILD_TABS = [
   { label: 'Uzman notları', path: 'entries' },
   { label: 'Belgeler', path: 'documents' },
   { label: 'İstatistikler', path: 'statistics' },
+  { label: 'YZ Özeti', path: 'summary' },
 ];
 
 const tabStyle = {

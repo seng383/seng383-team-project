@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, START_PATHS, useAuth } from './AuthContext.jsx';
+import AiSummaryPanel from './AiSummaryPanel.jsx';
 import ChildArea from './ChildArea.jsx';
 import ChildTasksPage from './ChildTasksPage.jsx';
 import DocumentsPage from './DocumentsPage.jsx';
@@ -73,6 +74,7 @@ export default function App() {
             <Route path="documents" element={<DocumentsPage />} />
             <Route path="entries" element={<EntriesPage />} />
             <Route path="statistics" element={<StatisticsPage />} />
+            <Route path="summary" element={<AiSummaryPanel />} />
           </Route>
           <Route path="*" element={<Home />} />
         </Routes>
