@@ -74,7 +74,7 @@ test('a parent links the coach, the coach sees the child, and the unlink ends th
   await coachPage.reload();
   await expect(canRow).toContainText('Ebeveyn: Ayşe Demir');
   await canRow.getByRole('button', { name: 'Görüntüle' }).click();
-  await expect(canRow.getByTestId('task')).toContainText('20 dakika kitap oku');
+  await expect(canRow.getByTestId('task').filter({ hasText: '20 dakika kitap oku' })).toBeVisible();
   const coachToken = await storedToken(coachPage);
 
   // FR-M2-04: nothing happens until the parent confirms.

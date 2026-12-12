@@ -26,6 +26,14 @@ const events = [
   { day: 5, start: '11:00', end: '12:00', title: 'Parkta oyun', by: 'parent@demo.test' },
 ];
 
+// Tasks of the same week, so the statistics and the AI summary have something to show: two of three are done,
+// as in the mock summary. The reading task comes first and stays not done.
+const tasks = [
+  { day: 4, title: '20 dakika kitap oku', description: 'Bir kitabın bir bölümünü oku.', area: 'language', by: 'teacher@demo.test' },
+  { day: 1, title: 'Beş yeni kelimeyi cümle içinde kullan', description: null, area: 'language', by: 'teacher@demo.test', done: true },
+  { day: 2, title: 'Oyuncaklarını topla', description: null, area: 'self_care', by: 'parent@demo.test', done: true },
+];
+
 function seed(db) {
   const hash = bcrypt.hashSync(DEMO_PASSWORD, 10);
 
@@ -49,12 +57,18 @@ function seed(db) {
     link.run(childId, ids['teacher@demo.test']);
     link.run(childId, ids['psychologist@demo.test']);
 
-    // Sample task for the walking skeleton: the teacher assigned it, its status is 'not_done' by default.
-    db.prepare(
-      'INSERT INTO tasks (child_id, assigned_by, title, description, development_area, due_date) VALUES (?, ?, ?, ?, ?, ?)'
-    ).run(childId, ids['teacher@demo.test'], '20 dakika kitap oku', 'Bir kitabın bir bölümünü oku.', 'language', '2026-11-06');
-
     const monday = mondayOf(new Date());
+    const insertTask = db.prepare(
+      'INSERT INTO tasks (child_id, assigned_by, title, description, development_area, due_date) VALUES (?, ?, ?, ?, ?, ?)'
+    );
+    const markDone = db.prepare("UPDATE tasks SET status = 'done', completed_at = datetime('now') WHERE id = ?");
+    for (const t of tasks) {
+      const { lastInsertRowid } = insertTask.run(childId, ids[t.by], t.title, t.description, t.area, addDays(monday, t.day));
+      if (t.done) {
+        markDone.run(lastInsertRowid);
+      }
+    }
+
     const insertEvent = db.prepare(
       'INSERT INTO events (child_id, created_by, title, event_date, start_time, end_time) VALUES (?, ?, ?, ?, ?, ?)'
     );

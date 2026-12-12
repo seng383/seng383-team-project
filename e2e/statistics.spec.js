@@ -15,6 +15,12 @@ test('parent sees weekly statistics for a week with tasks and a no-tasks message
   await page.getByRole('link', { name: 'İstatistikler' }).click();
   await expect(page).toHaveURL(/\/children\/\d+\/statistics$/);
 
+  // FR-M7-01, FR-M7-02: the seed puts three tasks in the current week, two of them done.
+  await expect(page.getByTestId('stats-total')).toContainText('%67');
+  await expect(page.getByTestId('stats-total')).toContainText('2 / 3 görev tamamlandı');
+  await expect(page.getByTestId('stats-area-language')).toContainText('%50 (1/2)');
+  await expect(page.getByTestId('stats-area-self_care')).toContainText('%100 (1/1)');
+
   // Navigate to a future empty week and verify FR-M7-03 (message instead of 0%).
   for (let i = 0; i < 4; i += 1) {
     await page.getByRole('button', { name: 'Sonraki hafta' }).click();

@@ -17,6 +17,7 @@ describe('GET /api/children/:childId/events', () => {
     seed(db);
     // The seed fills the week it runs in; these tests place their own events in fixed weeks.
     db.exec('DELETE FROM events');
+    db.exec("DELETE FROM tasks WHERE title <> '20 dakika kitap oku'");
     app = createApp(db);
     childId = idOf('child@demo.test');
     parentId = idOf('parent@demo.test');
