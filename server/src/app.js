@@ -5,6 +5,7 @@ const { createChildAccess } = require('./middleware/childAccess');
 const { authRoutes } = require('./routes/auth');
 const { childrenRoutes } = require('./routes/children');
 const { documentsChildRoutes, documentFileRoutes } = require('./routes/documents');
+const { entriesChildRoutes, entriesItemRoutes } = require('./routes/entries');
 const { eventsRoutes } = require('./routes/events');
 const { tasksRoutes } = require('./routes/tasks');
 
@@ -29,8 +30,10 @@ function createApp(db, { uploadsDir = DEFAULT_UPLOADS_DIR } = {}) {
   // Ahead of the children router, which keeps the child role out of everything else under /api/children.
   app.use('/api/children/:childId/events', eventsRoutes(db, requireAuth, requireChildAccess));
   app.use('/api/children/:childId/documents', documentsChildRoutes(db, requireAuth, requireChildAccess, uploadsDir));
+  app.use('/api/children/:childId/entries', entriesChildRoutes(db, requireAuth, requireChildAccess));
   app.use('/api/children', childrenRoutes(db, requireAuth, requireChildAccess));
   app.use('/api/documents', documentFileRoutes(db, requireAuth, canAccessChild));
+  app.use('/api/entries', entriesItemRoutes(db, requireAuth, canAccessChild));
   app.use('/api/tasks', tasksRoutes(db, requireAuth, canAccessChild));
 
   app.use('/api', (req, res) => {
