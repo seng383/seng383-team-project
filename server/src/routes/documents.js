@@ -11,6 +11,12 @@ const ALLOWED_MIME_TYPES = {
   'image/jpeg': '.jpg',
   'image/png': '.png',
 };
+// The declared type and the file name are easy to fake, so the first bytes must show the same type (FR-M6-02).
+const SIGNATURES = {
+  'application/pdf': Buffer.from('%PDF-'),
+  'image/jpeg': Buffer.from([0xff, 0xd8, 0xff]),
+  'image/png': Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+};
 const ID = /^[1-9]\d*$/;
 
 const SELECT_DOCUMENT =
@@ -21,6 +27,11 @@ const SELECT_DOCUMENT =
 const SELECT_DOCUMENT_FILE =
   'SELECT id, child_id AS childId, original_name AS originalName, mime_type AS mimeType, stored_path AS storedPath ' +
   'FROM documents WHERE id = ?';
+
+function hasSignature({ buffer, mimetype }) {
+  const signature = SIGNATURES[mimetype];
+  return buffer.subarray(0, signature.length).equals(signature);
+}
 
 function safeFallbackName(name) {
   return name.replace(/[^\x20-\x7E]/g, '_').replace(/["\\]/g, '_');
@@ -38,6 +49,8 @@ function documentsChildRoutes(db, requireAuth, requireChildAccess, uploadsDir) {
   const upload = multer({
     storage: multer.memoryStorage(),
     limits: { fileSize: MAX_FILE_SIZE },
+    // Browsers send the file name as UTF-8; read as latin1 (the default), Turkish letters would be garbled.
+    defParamCharset: 'utf8',
   }).single('file');
 
   // FR-M6-04: children and unlinked specialists cannot access documents.
@@ -59,7 +72,7 @@ function documentsChildRoutes(db, requireAuth, requireChildAccess, uploadsDir) {
         return res.status(400).json({ error: 'file is required' });
       }
       const ext = ALLOWED_MIME_TYPES[req.file.mimetype];
-      if (!ext) {
+      if (!ext || !hasSignature(req.file)) {
         return res.status(400).json({ error: 'Only PDF, JPEG, and PNG files are allowed' });
       }
 

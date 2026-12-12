@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import { addDays, dayAndMonth, fullDate, mondayOf, weekLabel } from './dates.js';
+import { addDays, dayAndMonth, fullDate, isMonday, mondayOf, weekLabel } from './dates.js';
 
 // Runs in Turkish time whatever the machine uses (CI runs in UTC), so a slip to UTC would show here.
 const machineTimeZone = process.env.TZ;
@@ -14,6 +14,18 @@ afterAll(() => {
   } else {
     process.env.TZ = machineTimeZone;
   }
+});
+
+describe('isMonday', () => {
+  test.each([
+    ['2026-12-07', true],
+    ['2026-12-08', false],
+    ['2026-02-30', false],
+    ['bugün', false],
+    [null, false],
+  ])('reads %s as %s', (text, expected) => {
+    expect(isMonday(text)).toBe(expected);
+  });
 });
 
 describe('mondayOf', () => {

@@ -49,7 +49,7 @@ describe('M6 Documents API', () => {
     const pngRes = await request(app)
       .post(`/api/children/${childId}/documents`)
       .set('Authorization', `Bearer ${teacherToken}`)
-      .attach('file', Buffer.from([137, 80, 78, 71]), { filename: 'etkinlik.png', contentType: 'image/png' });
+      .attach('file', Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), { filename: 'etkinlik.png', contentType: 'image/png' });
     expect(pngRes.status).toBe(201);
     expect(pngRes.body.mimeType).toBe('image/png');
 
@@ -70,6 +70,13 @@ describe('M6 Documents API', () => {
       .set('Authorization', `Bearer ${parentToken}`)
       .attach('file', Buffer.from('hello'), { filename: 'note.txt', contentType: 'text/plain' });
     expect(badType.status).toBe(400);
+
+    // The name and the declared type say PDF, but the first bytes do not.
+    const fakePdf = await request(app)
+      .post(`/api/children/${childId}/documents`)
+      .set('Authorization', `Bearer ${parentToken}`)
+      .attach('file', Buffer.from('MZ program'), { filename: 'rapor.pdf', contentType: 'application/pdf' });
+    expect(fakePdf.status).toBe(400);
 
     const noFile = await request(app)
       .post(`/api/children/${childId}/documents`)
@@ -112,6 +119,28 @@ describe('M6 Documents API', () => {
     expect(dlRes.status).toBe(200);
     expect(dlRes.headers['content-disposition']).toMatch(/^attachment;/);
     expect(dlRes.headers['content-disposition']).toContain('gelisim-raporu.pdf');
+  });
+
+  // supertest would escape the name, so the body is written here as a browser sends it: with the name in UTF-8.
+  test('keeps a Turkish file name as it was uploaded', async () => {
+    const parentToken = await login('parent@demo.test');
+    const name = 'Gelişim çizelgesi ığüşöç.pdf';
+    const body =
+      `--b\r\nContent-Disposition: form-data; name="file"; filename="${name}"\r\n` +
+      'Content-Type: application/pdf\r\n\r\n%PDF-1.4 test\r\n--b--\r\n';
+
+    const uploadRes = await request(app)
+      .post(`/api/children/${childId}/documents`)
+      .set('Authorization', `Bearer ${parentToken}`)
+      .set('Content-Type', 'multipart/form-data; boundary=b')
+      .send(Buffer.from(body));
+    expect(uploadRes.status).toBe(201);
+    expect(uploadRes.body.originalName).toBe(name);
+
+    const dlRes = await request(app)
+      .get(`/api/documents/${uploadRes.body.id}/file?download=1`)
+      .set('Authorization', `Bearer ${parentToken}`);
+    expect(dlRes.headers['content-disposition']).toContain(`filename*=UTF-8''${encodeURIComponent(name)}`);
   });
 
   test('denies child, unlinked specialist, and unauthenticated requests', async () => {
