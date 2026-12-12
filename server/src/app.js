@@ -3,6 +3,7 @@ const { loadJwtSecret, createRequireAuth } = require('./middleware/auth');
 const { createChildAccess } = require('./middleware/childAccess');
 const { authRoutes } = require('./routes/auth');
 const { childrenRoutes } = require('./routes/children');
+const { entriesChildRoutes, entriesItemRoutes } = require('./routes/entries');
 const { eventsRoutes } = require('./routes/events');
 const { statisticsRoutes } = require('./routes/statistics');
 const { summariesChildRoutes, summaryFeedbackRoutes } = require('./routes/summaries');
@@ -26,9 +27,11 @@ function createApp(db, { summarize } = {}) {
   app.use('/api/auth', authRoutes(db, jwtSecret, requireAuth));
   // Ahead of the children router, which keeps the child role out of everything else under /api/children.
   app.use('/api/children/:childId/events', eventsRoutes(db, requireAuth, requireChildAccess));
+  app.use('/api/children/:childId/entries', entriesChildRoutes(db, requireAuth, requireChildAccess));
   app.use('/api/children/:childId/statistics', statisticsRoutes(db, requireAuth, requireChildAccess));
   app.use('/api/children/:childId/summaries', summariesChildRoutes(db, requireAuth, requireChildAccess, summarize));
   app.use('/api/children', childrenRoutes(db, requireAuth, requireChildAccess));
+  app.use('/api/entries', entriesItemRoutes(db, requireAuth, canAccessChild));
   app.use('/api/summaries', summaryFeedbackRoutes(db, requireAuth, canAccessChild));
   app.use('/api/tasks', tasksRoutes(db, requireAuth, canAccessChild));
 
