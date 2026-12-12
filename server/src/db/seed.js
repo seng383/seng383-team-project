@@ -34,7 +34,7 @@ function seed(db) {
   );
 
   const run = db.transaction(() => {
-    db.exec('DELETE FROM summary_feedback; DELETE FROM ai_summaries; DELETE FROM entries; DELETE FROM events; DELETE FROM tasks; DELETE FROM specialist_links; DELETE FROM children; DELETE FROM users;');
+    db.exec('DELETE FROM summary_feedback; DELETE FROM ai_summaries; DELETE FROM entries; DELETE FROM documents; DELETE FROM events; DELETE FROM tasks; DELETE FROM specialist_links; DELETE FROM children; DELETE FROM users;');
 
     const ids = {};
     for (const u of users) {
