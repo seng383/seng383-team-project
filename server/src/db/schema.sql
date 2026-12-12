@@ -57,3 +57,17 @@ CREATE TABLE IF NOT EXISTS events (
 
 -- The week view reads the events of one child between two dates.
 CREATE INDEX IF NOT EXISTS events_child_date ON events (child_id, event_date);
+
+-- Specialist observation entries about a child (M5).
+CREATE TABLE IF NOT EXISTS entries (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  child_id   INTEGER NOT NULL REFERENCES children(user_id) ON DELETE CASCADE,
+  author_id  INTEGER NOT NULL REFERENCES users(id),
+  entry_date TEXT    NOT NULL,
+  content    TEXT    NOT NULL,
+  edited     INTEGER NOT NULL DEFAULT 0 CHECK (edited IN (0, 1)),
+  edited_at  TEXT,
+  created_at TEXT    NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS entries_child_date ON entries (child_id, entry_date DESC, id DESC);

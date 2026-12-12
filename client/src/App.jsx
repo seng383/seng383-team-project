@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, START_PATHS, useAuth } from './AuthContext.jsx';
 import ChildArea from './ChildArea.jsx';
 import ChildTasksPage from './ChildTasksPage.jsx';
+import EntriesPage from './EntriesPage.jsx';
 import LoginPage from './LoginPage.jsx';
 import ParentDashboard from './ParentDashboard.jsx';
 import ProtectedRoute from './ProtectedRoute.jsx';
@@ -67,6 +68,7 @@ export default function App() {
           >
             <Route path="schedule" element={<WeeklySchedulePage />} />
             <Route path="tasks" element={<TasksPage />} />
+            <Route path="entries" element={<EntriesPage />} />
           </Route>
           <Route path="*" element={<Home />} />
         </Routes>
