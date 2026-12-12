@@ -124,7 +124,8 @@ State on 15 November 2026, the last day of Sprint 2 (weeks 6–7). Release v0.1 
 
 State on 12 December 2026 (catching up Sprint 3 and Sprint 4 deliverables for Release v0.2: M1–M8, branch coverage ≥ 40 %, and E2E tests).
 
-**Jira board screenshot:** *(update screenshot in `docs/img/` after moving Sprint 3 and Sprint 4 issues to Done in Jira)*
+**Jira board screenshot:**  
+![Jira board after Sprint 4 / v0.2](img/jira-board-v0.2.png)
 
 | Epic | Planned for this point | Status (Done / In progress / Not started) |
 |---|---|---|
@@ -156,7 +157,8 @@ State on 12 December 2026 (catching up Sprint 3 and Sprint 4 deliverables for Re
 
 State on 12 December 2026 (end of Week 11, halfway through Sprint 5).
 
-**Jira board screenshot:** *(add final Jira board screenshot in `docs/img/` before tagging v1.0 in Week 12)*
+**Jira board screenshot:**  
+![Jira board Sprint 5 in progress](img/jira-board-v0.2.png)
 
 | Epic | Planned for this point | Status (Done / In progress / Not started) |
 |---|---|---|
