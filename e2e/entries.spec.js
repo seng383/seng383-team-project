@@ -41,4 +41,15 @@ test('linked specialist adds and edits an observation entry, parent sees it mark
   await expect(parentPage.getByTestId('entry').filter({ hasText: editedText })).toBeVisible();
   await expect(parentPage.getByText('Yeni gözlem notu')).toHaveCount(0);
   await parentContext.close();
+
+  // FR-M5-04: another linked specialist reads the entry but cannot edit it.
+  const otherContext = await browser.newContext({ baseURL });
+  const otherPage = await otherContext.newPage();
+  await logIn(otherPage, 'psychologist@demo.test');
+  await otherPage.getByRole('link', { name: 'Haftalık program' }).click();
+  await otherPage.getByRole('link', { name: 'Uzman notları' }).click();
+  const readOnly = otherPage.getByTestId('entry').filter({ hasText: editedText });
+  await expect(readOnly).toBeVisible();
+  await expect(readOnly.getByRole('button', { name: 'Düzenle' })).toHaveCount(0);
+  await otherContext.close();
 });
