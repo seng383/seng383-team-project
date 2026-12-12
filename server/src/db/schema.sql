@@ -57,3 +57,17 @@ CREATE TABLE IF NOT EXISTS events (
 
 -- The week view reads the events of one child between two dates.
 CREATE INDEX IF NOT EXISTS events_child_date ON events (child_id, event_date);
+
+-- Documents uploaded by a parent or linked specialist (M6).
+CREATE TABLE IF NOT EXISTS documents (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  child_id      INTEGER NOT NULL REFERENCES children(user_id) ON DELETE CASCADE,
+  original_name TEXT    NOT NULL,
+  mime_type     TEXT    NOT NULL,
+  size_bytes    INTEGER NOT NULL,
+  stored_path   TEXT    NOT NULL,
+  uploaded_by   INTEGER NOT NULL REFERENCES users(id),
+  uploaded_at   TEXT    NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS documents_child ON documents (child_id, uploaded_at DESC, id DESC);
