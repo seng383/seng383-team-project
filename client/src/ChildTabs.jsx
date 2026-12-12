@@ -7,6 +7,7 @@ export const CHILD_TABS = [
   { label: 'Görevler', path: 'tasks' },
   { label: 'Uzman notları', path: 'entries' },
   { label: 'Belgeler', path: 'documents' },
+  { label: 'İstatistikler', path: 'statistics' },
 ];
 
 const tabStyle = {

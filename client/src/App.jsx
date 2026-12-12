@@ -8,6 +8,7 @@ import LoginPage from './LoginPage.jsx';
 import ParentDashboard from './ParentDashboard.jsx';
 import ProtectedRoute from './ProtectedRoute.jsx';
 import SpecialistChildrenPage from './SpecialistChildrenPage.jsx';
+import StatisticsPage from './StatisticsPage.jsx';
 import TasksPage from './TasksPage.jsx';
 import WeeklySchedulePage, { ChildSchedulePage } from './WeeklySchedulePage.jsx';
 
@@ -71,6 +72,7 @@ export default function App() {
             <Route path="tasks" element={<TasksPage />} />
             <Route path="documents" element={<DocumentsPage />} />
             <Route path="entries" element={<EntriesPage />} />
+            <Route path="statistics" element={<StatisticsPage />} />
           </Route>
           <Route path="*" element={<Home />} />
         </Routes>
