@@ -149,6 +149,7 @@ State on 12 December 2026 (catching up Sprint 3 and Sprint 4 deliverables for Re
 **Changes to the plan (if any):**
 
 - Sprint 3 (M6 Documents) and Sprint 4 (M5 Specialist entries, M7 Weekly statistics, M8 Role-based AI summary, PMP-4) slipped past their original end dates (22 November and 6 December) and were completed together on 12 December 2026.
+- Some tasks have another assignee or sprint in Jira than in the tables of section 2, which show the plan of 31 October: TF383-47 … TF383-49 (M5) and TF383-51 (M6) are assigned to Burak Tunahan Mazman and TF383-58 (PMP-4) to Batın Abiş, M4 was finished in Sprint 2, and M6 moved to Sprint 3.
 - All mandatory modules M1–M8 are implemented. Branch coverage is 90 % in the backend and 85 % in the frontend, above both the 40 % v0.2 target and the 60 % v1.0 target, and Playwright E2E tests cover every module M1–M8.
 - The five pull requests of 12 December (#15–#19) changed the same files, so they were brought together and tested as one on the branch `TF383-32-release-v1.0`. The review of M5–M8 there found and fixed four problems: a file that only claimed to be a PDF was accepted, Turkish letters in file names were lost, the seed had no tasks in the current week for the statistics, and some source links of the AI summary did not lead to their record.
 
