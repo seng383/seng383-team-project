@@ -6,6 +6,8 @@ export const CHILD_TABS = [
   { label: 'Haftalık program', path: 'schedule' },
   { label: 'Görevler', path: 'tasks' },
   { label: 'Uzman notları', path: 'entries' },
+  { label: 'İstatistikler', path: 'statistics' },
+  { label: 'YZ Özeti', path: 'summary' },
 ];
 
 const tabStyle = {
