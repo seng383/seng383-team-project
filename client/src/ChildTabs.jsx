@@ -5,6 +5,7 @@ import { NavLink } from 'react-router-dom';
 export const CHILD_TABS = [
   { label: 'Haftalık program', path: 'schedule' },
   { label: 'Görevler', path: 'tasks' },
+  { label: 'İstatistikler', path: 'statistics' },
   { label: 'YZ Özeti', path: 'summary' },
 ];
 
