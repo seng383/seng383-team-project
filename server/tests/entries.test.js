@@ -2,6 +2,7 @@ const request = require('supertest');
 const { createApp } = require('../src/app');
 const { openDatabase } = require('../src/db');
 const { DEMO_PASSWORD, seed } = require('../src/db/seed');
+const { addDays, mondayOf } = require('../src/dates');
 
 let db;
 let app;
@@ -28,16 +29,17 @@ describe('M5 Specialist Entries API', () => {
     const teacherToken = await login('teacher@demo.test');
     const parentToken = await login('parent@demo.test');
     const psychToken = await login('psychologist@demo.test');
+    const entryDate = addDays(mondayOf(new Date()), 7);
 
     const createRes = await request(app)
       .post(`/api/children/${childId}/entries`)
       .set('Authorization', `Bearer ${teacherToken}`)
-      .send({ entryDate: '2026-12-12', content: 'Yeni gözlem notu' });
+      .send({ entryDate, content: 'Yeni gözlem notu' });
     expect(createRes.status).toBe(201);
     expect(createRes.body).toMatchObject({
       childId,
       authorName: 'Elif Kaya',
-      entryDate: '2026-12-12',
+      entryDate,
       content: 'Yeni gözlem notu',
       edited: false,
     });
