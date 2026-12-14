@@ -1,8 +1,8 @@
 # Software Design Document (SDD)
 
 **Team name:** 383-G9  
-**Version:** ☒ First version (Week 6) ☐ Final (Week 10)  
-**Last updated:** 2026-11-07
+**Version:** ☐ First version (Week 6) ☒ Final (Week 10)  
+**Last updated:** 2026-12-12
 
 ---
 
@@ -28,9 +28,9 @@ flowchart LR
 | Layer | Technology |
 |---|---|
 | Frontend | React 19 (`react`, `react-dom` ^19.3.1) single-page application, built and served with Vite (`vite` ^8.3.5, `@vitejs/plugin-react` ^6.1.2); in development Vite forwards `/api` to Express |
-| Backend | Node.js 22 or newer, Express 5 (`express` ^5.3.0), `bcryptjs` ^3.0.3 for password hashes, `dotenv` ^18.0.9 for `server/.env`; JWT login is added with M1 |
+| Backend | Node.js 22 or newer, Express 5 (`express` ^5.3.0), `bcryptjs` ^3.0.3 for password hashes, `jsonwebtoken` ^9.0.3 for the login tokens, `multer` ^2.5.0 for file uploads, `dotenv` ^18.0.9 for `server/.env` |
 | Database | SQLite file through `better-sqlite3` ^13.0.3; schema in `server/src/db/schema.sql`, synthetic demo data from `npm run seed` |
-| Testing | Jest ^30.5.2 and Supertest ^7.3.1 (backend), Vitest ^5.0.5 with `@testing-library/react` ^16.3.3 and jsdom ^30.1.3 (frontend), Playwright ^1.64.1 (end-to-end) |
+| Testing | Jest ^30.5.2 and Supertest ^7.3.1 (backend), Vitest ^5.0.5 with `@testing-library/react` ^16.3.3 and jsdom ^30.1.3 (frontend), Playwright ^1.64.1 (end-to-end); `npm test` measures coverage and fails when the branch coverage of the backend or the frontend is under 60 % |
 | CI | GitHub Actions (`.github/workflows/ci.yml`): on every push and pull request to `main`, Node.js 22 runs `npm ci`, `npm test`, `npm run build` and the Playwright tests with `AI_MODE=mock` |
 | AI | Gemini API (`interactions` endpoint), model from `AI_MODEL` (default `gemini-3.6-flash`), called only by `server/src/ai/index.js`; `AI_MODE=mock` (default) or `live`, key `GEMINI_API_KEY` only in `server/.env` |
 
@@ -45,11 +45,11 @@ Server files are under `server/src/`, client files under `client/src/`.
 | M1 | React: `LoginPage`, `AuthContext` (keeps the token and the user; logout calls `POST /api/auth/logout`, then deletes them), `ProtectedRoute` (no token: login page; another role's page: access denied), `api.js` (adds the `Authorization: Bearer` header). Express: `routes/auth.js` (login checks the bcrypt hash and signs a JWT with user id, role and a random token id `jti`; `me`; logout stores the token's `jti` in `revoked_tokens`). Middleware: `requireAuth` (JWT signature and expiry, else 401; revoked tokens rejected with 401), `requireRole` (route not meant for the user's role, 403) | FR-M1-01, FR-M1-02, FR-M1-03, FR-M1-04, FR-M1-05 |
 | M2 | React: `ParentDashboard` (child, linked specialists, link-by-email form, unlink with confirmation), `SpecialistChildrenPage`. Express: `routes/children.js` (children list, link, unlink). Middleware: `requireChildAccess` (loads the current parent or specialist link from `children` and `specialist_links` on every request about a child, else 403) | FR-M2-01, FR-M2-02, FR-M2-03, FR-M2-04, FR-M2-05, FR-M2-06 |
 | M3 | React: `WeeklySchedulePage` (week picker, events by day and time, add-event form not shown to the child). Express: `routes/events.js` (week filter; checks title, date, start and end time) | FR-M3-01, FR-M3-02, FR-M3-03, FR-M3-04, FR-M3-05 |
-| M4 | React: `TaskForm`, `ChildTasksPage` (own tasks with a "done" button), `TaskList` (status of each task for the assigner). Express: `routes/tasks.js` (`GET` and `POST /api/tasks`, `PATCH /api/tasks/:id`; a child may change only their own task) | FR-M4-01, FR-M4-02, FR-M4-03, FR-M4-04, FR-M4-05, FR-M4-06, FR-M4-07 |
+| M4 | React: `TasksPage` (task form, status of each task the user assigned, and the tasks others assigned to the child), `ChildTasksPage` (own tasks with a "done" button). Express: `routes/tasks.js` (`GET` and `POST /api/tasks`, `PATCH /api/tasks/:id`; a child may change only their own task) | FR-M4-01, FR-M4-02, FR-M4-03, FR-M4-04, FR-M4-05, FR-M4-06, FR-M4-07 |
 | M5 | React: `EntriesPage` (newest first with author, date and "edited" mark; add and edit form for linked specialists). Express: `routes/entries.js` (only the author may edit; sets `edited` and `edited_at`; `requireRole` keeps children out) | FR-M5-01, FR-M5-02, FR-M5-03, FR-M5-04, FR-M5-05, FR-M5-06, FR-M5-07 |
-| M6 | React: `DocumentsPage` (upload form, list, view and download through the API with the token). Express: `routes/documents.js` (multipart upload; type and size checked before anything is stored; files kept in `server/data/uploads/`, which is not in Git, and sent back with their original name) | FR-M6-01, FR-M6-02, FR-M6-03, FR-M6-04, FR-M6-05 |
+| M6 | React: `DocumentsPage` (upload form, list, view and download through the API with the token). Express: `routes/documents.js` (multipart upload; size and type checked before anything is stored, the type also from the first bytes of the file because a name is easy to fake; files kept in `server/data/uploads/`, which is not in Git, and sent back with their original name) | FR-M6-01, FR-M6-02, FR-M6-03, FR-M6-04, FR-M6-05 |
 | M7 | React: `StatisticsPage` (week picker, total rate, rate per development area, "no tasks" message). Express: `routes/statistics.js` with the pure function `completionStats(tasks)`, unit-tested with Jest | FR-M7-01, FR-M7-02, FR-M7-03 |
-| M8 | React: `AiSummaryPanel` (first loads the stored summary of the week with the reader's feedback and sends the POST only when no summary exists; summary button, loading and error states, "AI-generated" label, source-record links, fixed note, helpful/incorrect buttons with the saved choice shown as selected). Express: `routes/summaries.js` (collects the week's records the reader may see, stores summaries and feedback and returns them again). AI module `ai/index.js`: prompt builder `buildMessages(role, records)` and `summarize()` with mock mode | FR-M8-01, FR-M8-02, FR-M8-03, FR-M8-04, FR-M8-05, FR-M8-06, FR-M8-07, FR-M8-08, FR-M8-09 |
+| M8 | React: `AiSummaryPanel` (loads the stored summary of the week with the reader's feedback; a button sends the POST that creates the summary or renews it; loading and error states, "AI-generated" label, source-record links, fixed note, helpful/incorrect buttons with the saved choice shown as selected). Express: `routes/summaries.js` (collects the week's records the reader may see, stores summaries and feedback and returns them again). AI module `ai/index.js`: prompt builder `buildMessages(role, records)` and `summarize()` with mock mode | FR-M8-01, FR-M8-02, FR-M8-03, FR-M8-04, FR-M8-05, FR-M8-06, FR-M8-07, FR-M8-08, FR-M8-09 |
 
 Could requirements (FR-M3-05, FR-M4-06, FR-M4-07, FR-M5-07, FR-M6-05) are built only after all Must requirements pass; their design is added to this document when they are planned.
 
@@ -144,7 +144,7 @@ erDiagram
         text week_start "Monday of the week"
         text reader_role "parent or specialist"
         text summary_text
-        text source_record_ids "JSON list of type and id"
+        text source_record_ids "JSON list of type, id, label and link"
         text created_at
     }
     SUMMARY_FEEDBACK {
@@ -337,3 +337,4 @@ sequenceDiagram
 |---|---|---|
 | 2026-10-31 | First version | Mert Akdemir |
 | 2026-11-07 | AI provider changed to the Gemini API, because GitHub Models was retired on 30 July 2026 | Mert Akdemir |
+| 2026-12-12 | Final version: M4, M6 and M8 described as built, `multer` and the coverage limit added | Mert Akdemir |

@@ -12,19 +12,24 @@ function toDate(isoDate) {
   return new Date(year, month - 1, day);
 }
 
-function toIsoDate(date) {
+export function isoDateOf(date) {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
 // The Monday of the local week that `date` falls in; a week runs Monday to Sunday.
 export function mondayOf(date) {
-  return toIsoDate(new Date(date.getFullYear(), date.getMonth(), date.getDate() - ((date.getDay() + 6) % 7)));
+  return isoDateOf(new Date(date.getFullYear(), date.getMonth(), date.getDate() - ((date.getDay() + 6) % 7)));
+}
+
+// Whether the text is the 'YYYY-MM-DD' of a Monday, as a week in an address must be.
+export function isMonday(text) {
+  return /^\d{4}-\d{2}-\d{2}$/.test(text ?? '') && mondayOf(toDate(text)) === text;
 }
 
 // Counts calendar days, so a clock change in between cannot move the result.
 export function addDays(isoDate, days) {
   const date = toDate(isoDate);
-  return toIsoDate(new Date(date.getFullYear(), date.getMonth(), date.getDate() + days));
+  return isoDateOf(new Date(date.getFullYear(), date.getMonth(), date.getDate() + days));
 }
 
 // "26 Ekim – 1 Kasım 2026"; the year comes twice only when the week runs into a new year.

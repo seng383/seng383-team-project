@@ -64,6 +64,11 @@ export default function AiSummaryPanel() {
 
   const loaded = state?.key === key ? state : null;
 
+  // An answer for the week shown before must not replace the week on the screen now.
+  function showAnswer(next) {
+    setState((current) => (current?.key === key ? next : current));
+  }
+
   async function handleGenerate() {
     setGenerating(true);
     setActionError(null);
@@ -73,9 +78,9 @@ export default function AiSummaryPanel() {
         body: { week },
       });
       if (data.empty) {
-        setState({ key, summary: null, emptyMessage: data.message });
+        showAnswer({ key, summary: null, emptyMessage: data.message });
       } else {
-        setState({ key, summary: data.summary, emptyMessage: null });
+        showAnswer({ key, summary: data.summary, emptyMessage: null });
       }
     } catch (err) {
       if (err.status === 502) {
@@ -124,7 +129,7 @@ export default function AiSummaryPanel() {
           </button>
         </div>
 
-        <button type="button" disabled={generating} onClick={handleGenerate} style={primaryButtonStyle}>
+        <button type="button" disabled={generating || !loaded} onClick={handleGenerate} style={primaryButtonStyle}>
           {generating ? 'Özet oluşturuluyor…' : summary ? 'Özeti yenile' : 'Haftalık özet oluştur'}
         </button>
       </div>

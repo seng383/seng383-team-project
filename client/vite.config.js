@@ -13,5 +13,6 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: './src/setupTests.js',
+    coverage: { reporter: ['text-summary', 'lcov'], thresholds: { branches: 60 } },
   },
 });

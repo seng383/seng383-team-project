@@ -63,6 +63,26 @@ describe('AiSummaryPanel', () => {
     expect(await screen.findByRole('button', { name: 'Faydalı', pressed: true })).toBeInTheDocument();
   });
 
+  // The answer for the week shown before must not take the place of the week on the screen.
+  test('drops a late summary when the reader has moved to another week', async () => {
+    let answerPost;
+    fetch
+      .mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({ summary: null }) })
+      .mockReturnValueOnce(new Promise((resolve) => { answerPost = resolve; }))
+      .mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({ summary: null }) });
+
+    renderPage();
+    await screen.findByText(/henüz özet oluşturulmadı/i);
+    fireEvent.click(screen.getByRole('button', { name: 'Haftalık özet oluştur' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Önceki hafta' }));
+    await screen.findByText(/henüz özet oluşturulmadı/i);
+    answerPost({ ok: true, status: 201, json: async () => ({ empty: true, message: 'Geç gelen cevap', summary: null }) });
+
+    expect(await screen.findByRole('button', { name: 'Haftalık özet oluştur' })).toBeEnabled();
+    expect(screen.getByText(/henüz özet oluşturulmadı/i)).toBeInTheDocument();
+    expect(screen.queryByText('Geç gelen cevap')).toBeNull();
+  });
+
   test('shows empty message when week has no records and shows error on 502', async () => {
     fetch
       .mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({ summary: null }) })

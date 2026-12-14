@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { api } from './api.js';
 import { useAuth } from './AuthContext.jsx';
 import ChildNav from './ChildNav.jsx';
-import { addDays, dayAndMonth, DAY_NAMES, fullDate, mondayOf, weekLabel } from './dates.js';
+import { addDays, dayAndMonth, DAY_NAMES, fullDate, isMonday, mondayOf, weekLabel } from './dates.js';
 import PageLayout from './PageLayout.jsx';
 
 const NO_ACCESS = 'Bu çocuğa erişim izniniz yok.';
@@ -140,7 +140,12 @@ export default function WeeklySchedulePage() {
   const { user } = useAuth();
   const { childId = user.id } = useParams();
   const canAdd = user.role !== 'child';
-  const [monday, setMonday] = useState(() => mondayOf(new Date()));
+  // An AI summary links to the week of its events with ?week= (FR-M8-04); without it the current week opens.
+  const [searchParams] = useSearchParams();
+  const [monday, setMonday] = useState(() => {
+    const week = searchParams.get('week');
+    return isMonday(week) ? week : mondayOf(new Date());
+  });
   const [answer, setAnswer] = useState(null);
   const [formOpen, setFormOpen] = useState(false);
   const [notice, setNotice] = useState(null);

@@ -149,7 +149,9 @@ State on 12 December 2026 (catching up Sprint 3 and Sprint 4 deliverables for Re
 **Changes to the plan (if any):**
 
 - Sprint 3 (M6 Documents) and Sprint 4 (M5 Specialist entries, M7 Weekly statistics, M8 Role-based AI summary, PMP-4) slipped past their original end dates (22 November and 6 December) and were completed together on 12 December 2026.
-- All mandatory modules M1–M8 are implemented with backend branch coverage above 90 % (exceeding both the 40 % v0.2 target and the 60 % v1.0 target) and Playwright E2E tests covering every module M1–M8.
+- Some tasks have another assignee or sprint in Jira than in the tables of section 2, which show the plan of 31 October: TF383-47 … TF383-49 (M5) and TF383-51 (M6) are assigned to Burak Tunahan Mazman and TF383-58 (PMP-4) to Batın Abiş, M4 was finished in Sprint 2, and M6 moved to Sprint 3.
+- All mandatory modules M1–M8 are implemented. Branch coverage is 90 % in the backend and 85 % in the frontend, above both the 40 % v0.2 target and the 60 % v1.0 target, and Playwright E2E tests cover every module M1–M8.
+- The five pull requests of 12 December (#15–#19) changed the same files, so they were brought together and tested as one on the branch `TF383-32-release-v1.0`. The review of M5–M8 there found and fixed four problems: a file that only claimed to be a PDF was accepted, Turkish letters in file names were lost, the seed had no tasks in the current week for the statistics, and some source links of the AI summary did not lead to their record.
 
 ---
 
@@ -166,11 +168,11 @@ State on 12 December 2026 (end of Week 11, halfway through Sprint 5).
 | SRS, DESIGN | Weeks 4–6 | Done |
 | M1 … M8 | Releases v0.1 and v0.2 | Done |
 | PMP-5 – Progress review: final (v1.0) | Week 11–12 (final report, v1.0 tag) | In progress |
-| PMP-6 – Retrospective | Week 12 | Not started |
+| PMP-6 – Retrospective | Week 12 | Done |
 
 **Changes to the plan (if any):**
 
-- Remaining work for Week 12 (by 20 December 2026): finalize the final report (including declaration of AI tool use, TF383-33), complete PMP-6 retrospective (TF383-60), attach updated Jira board screenshots, and tag `v1.0` (TF383-32).
+- Remaining work: merge the release branch and tag `v1.0` (TF383-32) in Week 12, and the final report with the demo video link and the declaration of AI tool use (TF383-33), due on WebOnline by 3 January 2027.
 - Week 13 (21–27 December 2026): presentation and live demo (TF383-34).
 
 ---
@@ -178,4 +180,11 @@ State on 12 December 2026 (end of Week 11, halfway through Sprint 5).
 ## PMP-6. Retrospective
 
 - What worked well in using Jira:
+  - The same epics for everyone (PMP-1 … PMP-6, M1 … M8) and one task for each small group of requirements made it clear who does what. The SRS names the Jira task of every requirement, so nothing from M1–M8 was forgotten.
+  - The issue key in every branch name and commit message connects a task to its code. A reviewer can go from a pull request to the task and to the requirement.
+  - Writing a progress review for each release showed the delays in time to change the plan: M4 moved forward for v0.1, and the screens of M6 moved behind it.
 - What we would do differently:
+  - Spread the work over the sprints. Sprint 1 closed late, and M5, M7 and M8 were finished together on 12 December, six days after the end of Sprint 4. Smaller weekly goals would have shown this earlier.
+  - Review pull requests within a day or two. M1 and M2 waited from 7 to 13 November, and the work that built on them waited too.
+  - Merge one module before starting the next. The branches of M5–M8 were all started from the same version of `main` and changed the same files, so they could not be merged one after another without conflicts.
+  - Move a task on the board on the day its state changes, so the board shows the real progress between the reviews.

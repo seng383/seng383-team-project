@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { api, apiBlob } from './api.js';
-import { fullDate } from './dates.js';
+import { fullDate, isoDateOf } from './dates.js';
 
 const NO_ACCESS = 'Bu çocuğa erişim izniniz yok.';
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
@@ -27,10 +27,9 @@ const itemStyle = {
   borderRadius: 6,
 };
 
+// The API sends UTC as 'YYYY-MM-DD HH:MM:SS'; the list shows the local day, like the rest of the pages.
 function formatUploadDate(value) {
-  if (!value) return '';
-  const datePart = value.slice(0, 10);
-  return /^\d{4}-\d{2}-\d{2}$/.test(datePart) ? fullDate(datePart) : value;
+  return fullDate(isoDateOf(new Date(`${value.replace(' ', 'T')}Z`)));
 }
 
 function validateFile(file) {

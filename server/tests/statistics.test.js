@@ -47,6 +47,8 @@ describe('M7 Weekly Statistics API', () => {
   beforeEach(() => {
     db = openDatabase(':memory:');
     seed(db);
+    // The seed fills the week it runs in; these tests place their own tasks in a fixed week.
+    db.exec('DELETE FROM tasks');
     app = createApp(db);
     childId = db.prepare("SELECT id FROM users WHERE email = 'child@demo.test'").get().id;
   });

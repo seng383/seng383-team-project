@@ -29,10 +29,13 @@ describe('seed script', () => {
     expect(count).toBe(2);
   });
 
-  test('creates a sample task for the child, assigned by a linked specialist and not done yet', () => {
-    const tasks = db.prepare('SELECT * FROM tasks').all();
+  test('creates tasks of the current week, two of them done; the first is assigned by a linked specialist and not done yet', () => {
+    const tasks = db.prepare('SELECT * FROM tasks ORDER BY id').all();
+    const monday = mondayOf(new Date());
 
-    expect(tasks).toHaveLength(1);
+    expect(tasks).toHaveLength(3);
+    expect(tasks.filter((t) => t.status === 'done' && t.completed_at)).toHaveLength(2);
+    expect(tasks.every((t) => t.due_date >= monday && t.due_date <= addDays(monday, 6))).toBe(true);
     expect(tasks[0]).toMatchObject({ title: '20 dakika kitap oku', development_area: 'language', status: 'not_done' });
     const link = db
       .prepare('SELECT * FROM specialist_links WHERE child_id = ? AND specialist_id = ?')
@@ -44,7 +47,7 @@ describe('seed script', () => {
     seed(db);
     const { count } = db.prepare('SELECT COUNT(*) AS count FROM users').get();
     expect(count).toBe(5);
-    expect(db.prepare('SELECT COUNT(*) AS count FROM tasks').get().count).toBe(1);
+    expect(db.prepare('SELECT COUNT(*) AS count FROM tasks').get().count).toBe(3);
   });
 
   test('fills the current week of the child with the sample events, counted from its Monday', () => {

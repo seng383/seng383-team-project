@@ -158,6 +158,7 @@ export default function TasksPage() {
 
   const loaded = answer?.childId === childId ? answer : null;
   const assigned = loaded?.tasks?.filter((task) => task.assignedBy === user.id);
+  const others = loaded?.tasks?.filter((task) => task.assignedBy !== user.id);
 
   function handleSaved(task) {
     setNotice(`Görev kaydedildi: ${task.title}`);
@@ -194,6 +195,26 @@ export default function TasksPage() {
             </li>
           ))}
         </ul>
+      )}
+
+      {/* An AI summary links to every task of the week (FR-M8-04), also to one that someone else assigned. */}
+      {others && others.length > 0 && (
+        <>
+          <h2 style={{ fontSize: 16 }}>Diğer görevler</h2>
+          <ul style={{ padding: 0, listStyle: 'none' }}>
+            {others.map((task) => (
+              <li key={task.id} data-testid="other-task" style={taskStyle}>
+                <div>
+                  <strong>{task.title}</strong>
+                  <div style={{ fontSize: 13 }}>
+                    {AREA_LABELS[task.developmentArea]} · {fullDate(task.dueDate)} · Atayan: {task.assignedByName}
+                  </div>
+                </div>
+                <span>{STATUS_LABELS[task.status]}</span>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </>
   );

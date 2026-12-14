@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { api } from './api.js';
 import { useAuth } from './AuthContext.jsx';
-import { fullDate } from './dates.js';
+import { fullDate, isoDateOf } from './dates.js';
 
 const NO_ACCESS = 'Bu çocuğa erişim izniniz yok.';
 const CONTENT_MAX_LENGTH = 5000;
@@ -28,14 +28,6 @@ const editedBadgeStyle = {
   borderRadius: 4,
 };
 
-function todayIso() {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-}
-
 function byNewest(a, b) {
   return b.entryDate.localeCompare(a.entryDate) || b.id - a.id;
 }
@@ -44,7 +36,7 @@ export default function EntriesPage() {
   const { user } = useAuth();
   const { childId } = useParams();
   const [answer, setAnswer] = useState(null);
-  const [entryDate, setEntryDate] = useState(todayIso);
+  const [entryDate, setEntryDate] = useState(() => isoDateOf(new Date()));
   const [content, setContent] = useState('');
   const [formError, setFormError] = useState(null);
   const [saving, setSaving] = useState(false);

@@ -25,6 +25,11 @@
     "coverageReporters": [
       "text-summary",
       "lcov"
-    ]
+    ],
+    "coverageThreshold": {
+      "global": {
+        "branches": 60
+      }
+    }
   }
 }

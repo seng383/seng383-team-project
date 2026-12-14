@@ -1,4 +1,5 @@
 const request = require('supertest');
+const { addDays, mondayOf } = require('../src/dates');
 const { openDatabase } = require('../src/db');
 const { seed, DEMO_PASSWORD } = require('../src/db/seed');
 const { createApp } = require('../src/app');
@@ -16,6 +17,8 @@ describe('PATCH /api/tasks/:id', () => {
   beforeEach(() => {
     db = openDatabase(':memory:');
     seed(db);
+    // The seed also fills the current week with done tasks; these tests follow the one task that is not done.
+    db.exec("DELETE FROM tasks WHERE title <> '20 dakika kitap oku'");
     app = createApp(db);
     childId = idOf('child@demo.test');
     taskId = db.prepare('SELECT id FROM tasks WHERE child_id = ?').get(childId).id;
@@ -78,7 +81,7 @@ describe('PATCH /api/tasks/:id', () => {
         title: '20 dakika kitap oku',
         description: 'Bir kitabın bir bölümünü oku.',
         developmentArea: 'language',
-        dueDate: '2026-11-06',
+        dueDate: addDays(mondayOf(new Date()), 4),
         status: 'done',
         completedAt: expect.stringMatching(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/),
         assignedBy: idOf('teacher@demo.test'),

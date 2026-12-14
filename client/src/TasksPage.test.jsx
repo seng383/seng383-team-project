@@ -65,7 +65,7 @@ const newTask = { title: '5 yeni kelimeyi cümle içinde kullan', description: '
 
 describe('TasksPage', () => {
   // FR-M4-05: the list holds the tasks this user assigned, each with its current status.
-  test('lists the tasks the user assigned with area, due date and status, and not the tasks of others', async () => {
+  test('lists the tasks the user assigned with area, due date and status, apart from the tasks of others', async () => {
     renderTasks('specialist');
 
     await screen.findAllByTestId('task');
@@ -74,6 +74,9 @@ describe('TasksPage', () => {
       ['Makasla çizgi boyunca kes', 'Yapılmadı'],
     ]);
     expect(screen.getAllByTestId('task')[1]).toHaveTextContent('Motor beceriler · 14.11.2026');
+    // The task of someone else is in a list of its own, so a link from an AI summary finds it (FR-M8-04).
+    expect(screen.getAllByTestId('other-task')).toHaveLength(1);
+    expect(screen.getByTestId('other-task')).toHaveTextContent('Ayakkabı bağcıklarını bağla');
   });
 
   test('says so when the user has assigned no task to the child', async () => {

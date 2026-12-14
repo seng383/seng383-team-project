@@ -38,7 +38,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-function renderSchedule(role = 'parent', routes = {}) {
+function renderSchedule(role = 'parent', routes = {}, search = '') {
   setToken('abc');
   const fetchMock = mockApi({
     'GET /api/auth/me': { body: users[role] },
@@ -46,7 +46,7 @@ function renderSchedule(role = 'parent', routes = {}) {
     ...routes,
   });
   render(
-    <MemoryRouter initialEntries={[role === 'child' ? '/child/schedule' : '/children/2/schedule']}>
+    <MemoryRouter initialEntries={[(role === 'child' ? '/child/schedule' : '/children/2/schedule') + search]}>
       <AuthProvider>
         <Routes>
           <Route
@@ -91,6 +91,21 @@ async function eventsByDay() {
   const days = await screen.findAllByTestId('day');
   return days.map((day) => within(day).queryAllByTestId('event').map((item) => item.textContent));
 }
+
+describe('the week in the address', () => {
+  // FR-M8-04: an AI summary links to the week of its events.
+  test('opens the week named in the address', async () => {
+    renderSchedule('parent', { [`GET ${NEXT_WEEK}`]: { body: [event(15, '2026-11-17', '09:00', '10:00', 'Müze gezisi')] } }, '?week=2026-11-16');
+
+    expect((await eventsByDay())[1]).toEqual(['09:00–10:00 Müze gezisi']);
+  });
+
+  test('opens the current week when the address names a day that is not a Monday', async () => {
+    renderSchedule('parent', {}, '?week=2026-11-17');
+
+    expect((await eventsByDay())[2]).toEqual(['16:00–17:00 Yüzme']);
+  });
+});
 
 async function openForm() {
   fireEvent.click(await screen.findByRole('button', { name: 'Etkinlik ekle' }));
