@@ -157,23 +157,24 @@ State on 12 December 2026 (catching up Sprint 3 and Sprint 4 deliverables for Re
 
 ## PMP-5. Progress Review: Final (v1.0)
 
-State on 12 December 2026 (end of Week 11, halfway through Sprint 5).
+State on 20 December 2026, the last day of Sprint 5 (weeks 11–12). Release v1.0 is tagged and is shown in the final evaluation on 21 December.
 
 **Jira board screenshot:**  
-![Jira board Sprint 5 in progress](img/jira-board-v0.2.png)
+![Jira board at v1.0, last day of Sprint 5](img/jira-board-v1.0.jpg)
 
 | Epic | Planned for this point | Status (Done / In progress / Not started) |
 |---|---|---|
 | PMP-1 … PMP-4 | Weeks 5–10 | Done |
 | SRS, DESIGN | Weeks 4–6 | Done |
-| M1 … M8 | Releases v0.1 and v0.2 | Done |
-| PMP-5 – Progress review: final (v1.0) | Week 11–12 (final report, v1.0 tag) | In progress |
+| M1 … M8 | Releases v0.1, v0.2 and v1.0 | Done |
+| PMP-5 – Progress review: final (v1.0) | v1.0 tag and this section (Week 12), final report | In progress (final report open) |
 | PMP-6 – Retrospective | Week 12 | Done |
 
 **Changes to the plan (if any):**
 
-- Remaining work: merge the release branch and tag `v1.0` (TF383-32) in Week 12, and the final report with the demo video link and the declaration of AI tool use (TF383-33), due on WebOnline by 3 January 2027.
-- Week 13 (21–27 December 2026): presentation and live demo (TF383-34).
+- The release branch was merged on 14 December and `main` was tagged `v1.0` the same day, after a test with a fixed date was corrected (#21).
+- M5–M8 came together on `main` on 12 December instead of in Week 10. The `v0.2` tag was added on 20 December to that commit.
+- Remaining work: presentation and live demo on 21 December (TF383-34), and the final report with the demo video link and the declaration of AI tool use (TF383-33), due on WebOnline by 3 January 2027.
 
 ---
 
